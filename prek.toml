@@ -25,12 +25,12 @@ hooks = [
 ]
 
 # Prettier skips the wiki's .mdx pages, which Oracle Index parses and Prettier's markdown formatting could break.
-# It also skips the files that Entire and Claude Code rewrite in their own format, which would otherwise flip back and forth.
+# It also skips the files that Claude Code rewrites in its own format, which would otherwise flip back and forth.
 [[repos]]
 repo = "https://github.com/rbubley/mirrors-prettier"
 rev = "v3.9.10"
 hooks = [
-    { id = "prettier", types_or = ["markdown", "yaml", "json"], exclude = '(\.mdx$|^\.claude/|^\.entire/|^AGENTS\.md$|^CLAUDE\.md$)' },
+    { id = "prettier", types_or = ["markdown", "yaml", "json"], exclude = '(\.mdx$|^\.claude/|^AGENTS\.md$|^CLAUDE\.md$)' },
 ]
 
 [[repos]]

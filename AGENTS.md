@@ -1,13 +1,8 @@
-<!-- entire-agent:begin -->
-Read .entire/agent-guide.md for this repository's workflow, source inspection, and verification guidance.
-@.entire/agent-guide.md
-<!-- entire-agent:end -->
-
 # Modular Planters
 
 NeoForge 26.1.2 addon for Agritech: Evolved (ATE) that merges many planters into one multiblock. DEVELOPMENT.md has the commands, layout, dev mods and release steps. CONTRIBUTING.md has the pull request rules.
 
-The repo is public, and each push also sends Entire session logs to `origin`, so keep private paths and personal details out of commits.
+The repo is public, so keep private paths and personal details out of commits.
 
 ## Every task
 
@@ -25,7 +20,7 @@ The repo is public, and each push also sends Entire session logs to `origin`, so
 - [Minecraft, NeoForge and addon lookups](docs/agents/minecraft-lookups.md): before using a Minecraft, NeoForge, FML or AE2 class, method, registry id or version.
 - [GameTests](docs/agents/gametests.md): before writing or debugging a GameTest.
 - [Docs, wiki and store pages](docs/agents/docs-and-wiki.md): before editing `wiki/` or `docs/description.md`.
-- [Build and tooling](docs/agents/build-and-tooling.md): before changing CI, hooks or the Gradle setup, or before using `entire graph` for a refactor.
+- [Build and tooling](docs/agents/build-and-tooling.md): before changing CI, hooks or the Gradle setup.
 
 ## Workflow
 
