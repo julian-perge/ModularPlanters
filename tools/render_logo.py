@@ -1,12 +1,14 @@
 # /// script
-# requires-python = ">=3.12"
+# requires-python = ">=3.15"
 # dependencies = ["pillow>=11"]
 # ///
 """Draw the Modular Planters logo, a small isometric multiblock, from the mod's own block textures.
 
-Run with `uv run tools/render_logo.py`. It writes docs/media/logo.png (512x512, for the project pages)
-and src/main/resources/logo.png (256x256, the NeoForge mod list logo). Re-run it after changing block textures.
+Run with `uv run tools/render_logo.py`. It writes docs/media/logo.png (512x512, for the project
+pages) and src/main/resources/logo.png (256x256, the NeoForge mod list logo). Re-run it after
+changing block textures.
 """
+
 import sys
 from pathlib import Path
 
@@ -30,14 +32,22 @@ FACES = {
     "frame": ("frame_side", "frame_side"),
 }
 
-# The keys are grid positions (x, y, z), where z is up and a larger x + y is nearer the viewer. The core sits
-# in the middle, with the power, fertilizer and export blocks behind it and a row of planter blocks in front.
-# The two raised planter blocks stand on the left and right corners, where they don't hide the core.
+# The keys are grid positions (x, y, z), where z is up and a larger x + y is nearer the viewer.
+# The core sits in the middle, with the power, fertilizer and export blocks behind it and a row of
+# planter blocks in front. The two raised planter blocks stand on the left and right corners, where
+# they don't hide the core.
 LAYOUT = {
-    (0, 0, 0): "power", (1, 0, 0): "fertilizer", (2, 0, 0): "export",
-    (0, 1, 0): "frame", (1, 1, 0): "core", (2, 1, 0): "frame",
-    (0, 2, 0): "planter", (1, 2, 0): "planter", (2, 2, 0): "planter",
-    (0, 2, 1): "planter", (2, 0, 1): "planter",
+    (0, 0, 0): "power",
+    (1, 0, 0): "fertilizer",
+    (2, 0, 0): "export",
+    (0, 1, 0): "frame",
+    (1, 1, 0): "core",
+    (2, 1, 0): "frame",
+    (0, 2, 0): "planter",
+    (1, 2, 0): "planter",
+    (2, 2, 0): "planter",
+    (0, 2, 1): "planter",
+    (2, 0, 1): "planter",
 }
 
 
@@ -62,7 +72,9 @@ def affine_to_texture(corners):
 
 
 def draw_face(canvas, image, corners, brightness):
-    warped = image.transform(canvas.size, Image.AFFINE, affine_to_texture(corners), resample=Image.NEAREST)
+    warped = image.transform(
+        canvas.size, Image.AFFINE, affine_to_texture(corners), resample=Image.NEAREST
+    )
     if brightness != 1:
         warped = ImageEnhance.Brightness(warped).enhance(brightness)
     p0, p1, p2 = corners
@@ -77,7 +89,12 @@ def draw_cube(canvas, part, ox, oy, w):
     h = 0.577 * w
     draw_face(canvas, top, [(ox + w / 2, oy), (ox + w, oy + w / 4), (ox, oy + w / 4)], 1.0)
     draw_face(canvas, side, [(ox, oy + w / 4), (ox + w / 2, oy + w / 2), (ox, oy + w / 4 + h)], 0.8)
-    draw_face(canvas, side, [(ox + w / 2, oy + w / 2), (ox + w, oy + w / 4), (ox + w / 2, oy + w / 2 + h)], 0.62)
+    draw_face(
+        canvas,
+        side,
+        [(ox + w / 2, oy + w / 2), (ox + w, oy + w / 4), (ox + w / 2, oy + w / 2 + h)],
+        0.62,
+    )
 
 
 def render(layout):
@@ -85,7 +102,13 @@ def render(layout):
     canvas = Image.new("RGBA", (5 * w, 5 * w), (0, 0, 0, 0))
     left, top = canvas.width / 2 - w / 2, w
     for x, y, z in sorted(layout, key=lambda p: (p[0] + p[1], p[2])):
-        draw_cube(canvas, layout[(x, y, z)], left + (x - y) * w / 2, top + (x + y) * w / 4 - z * 0.577 * w, w)
+        draw_cube(
+            canvas,
+            layout[(x, y, z)],
+            left + (x - y) * w / 2,
+            top + (x + y) * w / 4 - z * 0.577 * w,
+            w,
+        )
     canvas = canvas.crop(canvas.getbbox())
     side = round(max(canvas.size) * (1 + 2 * MARGIN))
     square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
@@ -98,8 +121,12 @@ def visible_core_share(logo):
 
     A layout that hides the core behind other blocks returns 0, because swapping it changes nothing.
     """
-    without_core = render({pos: "frame" if part == "core" else part for pos, part in LAYOUT.items()})
-    changed = ImageChops.difference(logo, without_core).convert("L").point(lambda v: 255 if v else 0)
+    without_core = render(
+        {pos: "frame" if part == "core" else part for pos, part in LAYOUT.items()}
+    )
+    changed = (
+        ImageChops.difference(logo, without_core).convert("L").point(lambda v: 255 if v else 0)
+    )
     return changed.histogram()[255] / (RENDER_SIZE * RENDER_SIZE)
 
 
@@ -107,7 +134,10 @@ def main():
     logo = render(LAYOUT)
     share = visible_core_share(logo)
     if share < MIN_CORE_SHARE:
-        sys.exit(f"the core covers {share:.1%} of the logo, under {MIN_CORE_SHARE:.0%}; move the blocks in front of it")
+        sys.exit(
+            f"the core covers {share:.1%} of the logo, under {MIN_CORE_SHARE:.0%}; "
+            "move the blocks in front of it"
+        )
     for path, size in OUTPUTS.items():
         path.parent.mkdir(parents=True, exist_ok=True)
         logo.resize((size, size), Image.LANCZOS).save(path)
